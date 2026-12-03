@@ -8,7 +8,7 @@ MAINTAINER Markus Sabadello <markus@danubetech.com>
 ADD . /opt/driver-did-dns
 RUN cd /opt/driver-did-dns && mvn clean package -P war -N -DskipTests
 
-FROM jetty:11.0.20-jre17-alpine-eclipse-temurin
+FROM jetty:12.0-jre17-alpine-eclipse-temurin
 MAINTAINER Markus Sabadello <markus@danubetech.com>
 
 USER jetty
@@ -23,6 +23,8 @@ ENV uniresolver_driver_did_dns_didKeyResolver=https://dev.uniresolver.io/1.0/
 COPY --from=build --chown=jetty /opt/driver-did-dns/target/*.war /var/lib/jetty/webapps/ROOT.war
 
 # done
+
+RUN java -jar "$JETTY_HOME/start.jar" --add-modules=ee10-webapp,ee10-deploy
 
 EXPOSE 8080
 CMD java -Djetty.http.port=8080 -jar /usr/local/jetty/start.jar
